@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dropdown Menu</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0a0a0f;
+            --surface: #13131a;
+            --border: rgba(255, 255, 255, 0.08);
+            --accent: #c8ff00;
+            --accent2: #ff5e78;
+            --text: #f0f0f0;
+            --muted: #888;
+        }
+
+        body {
+            background: var(--bg);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text);
+            overflow: hidden;
+        }
+
+        /* Grid background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(200, 255, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(200, 255, 0, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+        }
+
+        .scene {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .label {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--accent);
+            opacity: 0.7;
+        }
+
+        /* ——— Trigger Button ——— */
+        .dropdown-wrapper {
+            position: relative;
+            width: 260px;
+        }
+
+        .trigger {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 18px;
+            cursor: pointer;
+            font-family: 'Syne', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text);
+            transition: border-color 0.25s, box-shadow 0.25s;
+            user-select: none;
+        }
+
+        .trigger:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(200, 255, 0, 0.12);
+        }
+
+        .trigger.open {
+            border-color: var(--accent);
+            border-radius: 14px 14px 0 0;
+            box-shadow: 0 0 25px rgba(200, 255, 0, 0.15);
+        }
+
+        .trigger-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .trigger-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: rgba(200, 255, 0, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        /* Arrow */
+        .arrow {
+            width: 18px;
+            height: 18px;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            opacity: 0.6;
+        }
+
+        .trigger.open .arrow {
+            transform: rotate(180deg);
+            opacity: 1;
+        }
+
+        /* ——— Dropdown Menu ——— */
+        .menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            border: 1px solid var(--accent);
+            border-top: none;
+            border-radius: 0 0 14px 14px;
+            overflow: hidden;
+            max-height: 0;
+            opacity: 0;
+            transform: translateY(-8px);
+            transition:
+                max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+                opacity 0.3s ease,
+                transform 0.35s cubic-bezier(0.34, 1.2, 0.64, 1);
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .menu.open {
+            max-height: 300px;
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 18px;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.2s;
+            border-bottom: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .menu-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--accent);
+            transform: scaleY(0);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border-radius: 0 2px 2px 0;
+        }
+
+        .menu-item:hover {
+            background: rgba(200, 255, 0, 0.05);
+        }
+
+        .menu-item:hover::before {
+            transform: scaleY(1);
+        }
+
+        .menu-item:hover .item-icon {
+            background: rgba(200, 255, 0, 0.2);
+            transform: scale(1.1);
+        }
+
+        .menu-item:hover .item-label {
+            color: var(--accent);
+        }
+
+        .item-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
+            transition: background 0.2s, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .item-label {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: var(--text);
+            transition: color 0.2s;
+        }
+
+        .item-badge {
+            margin-left: auto;
+            font-size: 0.65rem;
+            font-weight: 700;
+            font-family: 'Syne', sans-serif;
+            padding: 2px 7px;
+            border-radius: 20px;
+            background: rgba(255, 94, 120, 0.15);
+            color: var(--accent2);
+            letter-spacing: 0.05em;
+        }
+
+        /* Stagger animation for items */
+        .menu.open .menu-item {
+            animation: slideIn 0.3s ease forwards;
+            opacity: 0;
+        }
+
+        .menu.open .menu-item:nth-child(1) {
+            animation-delay: 0.04s;
+        }
+
+        .menu.open .menu-item:nth-child(2) {
+            animation-delay: 0.08s;
+        }
+
+        .menu.open .menu-item:nth-child(3) {
+            animation-delay: 0.12s;
+        }
+
+        .menu.open .menu-item:nth-child(4) {
+            animation-delay: 0.16s;
+        }
+
+        .menu.open .menu-item:nth-child(5) {
+            animation-delay: 0.20s;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Selected state */
+        .menu-item.selected .item-label {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .menu-item.selected .item-icon {
+            background: rgba(200, 255, 0, 0.18);
+        }
+
+        /* Divider */
+        .menu-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 2px 18px;
+        }
+
+        /* ——— Credit ——— */
+        .credit {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.7rem;
+            color: var(--muted);
+            letter-spacing: 0.1em;
+        }
+
+        .credit span {
+            color: var(--accent);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="scene">
+
+
+        <div class="dropdown-wrapper">
+            <div class="trigger" id="trigger">
+                <div class="trigger-left">
+                    <div class="trigger-icon">🎨</div>
+                    <span id="trigger-text">Select Option</span>
+                </div>
+                <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9" />
+                </svg>
+            </div>
+
+            <div class="menu" id="menu">
+                <div class="menu-item" data-label="Profile" data-icon="👤">
+                    <div class="item-icon">👤</div>
+                    <span class="item-label">Profile</span>
+                </div>
+                <div class="menu-item" data-label="Dashboard" data-icon="📊">
+                    <div class="item-icon">📊</div>
+                    <span class="item-label">Dashboard</span>
+                    <span class="item-badge">NEW</span>
+                </div>
+                <div class="menu-item" data-label="Projects" data-icon="🗂️">
+                    <div class="item-icon">🗂️</div>
+                    <span class="item-label">Projects</span>
+                </div>
+                <div class="menu-item" data-label="Settings" data-icon="⚙️">
+                    <div class="item-icon">⚙️</div>
+                    <span class="item-label">Settings</span>
+                </div>
+                <div class="menu-item" data-label="Logout" data-icon="🚪">
+                    <div class="item-icon">🚪</div>
+                    <span class="item-label">Logout</span>
+                </div>3+
+            </div>
+
+            <script>
+                const trigger = document.getElementById('trigger');
+                const menu = document.getElementById('menu');
+                const triggerText = document.getElementById('trigger-text');
+                const items = document.querySelectorAll('.menu-item');
+
+                trigger.addEventListener('click', () => {
+                    const isOpen = menu.classList.toggle('open');
+                    trigger.classList.toggle('open', isOpen);
+                });
+
+                items.forEach(item => {
+                    item.addEventListener('click', () => {
+                        const label = item.dataset.label;
+                        const icon = item.dataset.icon;
+
+                        // Update trigger
+                        document.querySelector('.trigger-icon').textContent = icon;
+                        triggerText.textContent = label;
+
+                        // Mark selected
+                        items.forEach(i => i.classList.remove('selected'));
+                        item.classList.add('selected');
+
+                        // Close
+                        menu.classList.remove('open');
+                        trigger.classList.remove('open');
+                    });
+                });
+
+                // Close on outside click
+                document.addEventListener('click', e => {
+                    if (!trigger.closest('.dropdown-wrapper').contains(e.target)) {
+                        menu.classList.remove('open');
+                        trigger.classList.remove('open');
+                    }
+                });
+            </script>
+</body>
+
+</html>
